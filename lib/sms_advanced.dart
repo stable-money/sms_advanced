@@ -342,7 +342,11 @@ class SmsSender {
     if (simCard != null && simCard.subscriptionId != null) {
       map['subId'] = simCard.subscriptionId;
     }
-    // _sentId += 1;
+    // Every message needs its own id. With one shared id, a sent message that
+    // never gets a delivery report stays in _sentMessages, so putIfAbsent drops
+    // the next message and its status never reaches its listener. Android
+    // reports the right id because SmsSender.kt keys each PendingIntent by it.
+    _sentId += 1;
 
     if (!kIsWeb && Platform.isIOS) {
       final mapData = <dynamic, dynamic>{

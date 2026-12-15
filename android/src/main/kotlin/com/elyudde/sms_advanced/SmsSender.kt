@@ -79,19 +79,19 @@ internal class SmsSenderMethodHandler(
             SmsManager.getSmsManagerForSubscriptionId(subId)
         }
 
+        // One PendingIntent per message: the request code is the sentId. With a
+        // shared request code Android hands back the first PendingIntent and its
+        // extras, so every status arrived carrying the first message's sentId.
+        // FLAG_UPDATE_CURRENT covers a sentId reused after a process restart.
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+
         val sentIntent = Intent("SMS_SENT")
         sentIntent.putExtra("sentId", sentId)
-        val sentPI = PendingIntent.getBroadcast(
-            context, 199, sentIntent,
-            PendingIntent.FLAG_IMMUTABLE
-        )
+        val sentPI = PendingIntent.getBroadcast(context, sentId, sentIntent, flags)
 
         val deliveredIntent = Intent("SMS_DELIVERED")
         deliveredIntent.putExtra("sentId", sentId)
-        val deliveredPI = PendingIntent.getBroadcast(
-            context, 199, deliveredIntent,
-            PendingIntent.FLAG_IMMUTABLE
-        )
+        val deliveredPI = PendingIntent.getBroadcast(context, sentId, deliveredIntent, flags)
 
         sms.sendTextMessage(address, null, body, sentPI, deliveredPI)
         result.success(null)
